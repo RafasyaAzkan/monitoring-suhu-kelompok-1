@@ -1,0 +1,2 @@
+# Python 3.11 atau lebih baru. Semua modul berasal dari pustaka standar Python.
+

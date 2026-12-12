@@ -1,0 +1,7 @@
+port = 8000
+data_dir = "runtime"
+stream_interval = 10.0
+batch_interval = 60.0
+retry_attempts = 3
+retry_delay = 2.0
+

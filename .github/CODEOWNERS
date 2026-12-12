@@ -1,0 +1,36 @@
+# Pemilik setiap komponen. Ganti @GANTI-... dengan username GitHub masing-masing anggota.
+# GitHub otomatis meminta review dari pemilik saat ada Pull Request yang mengubah berkasnya.
+
+# Default: integrator repository
+*                               @RafasyaAzkan
+
+# Achmad Roychanul Arifin — akuisisi data dan streaming
+# /monitoring/simulator.py        @GANTI-username-achmad
+# /data/                          @GANTI-username-achmad
+
+# Alviano Keenan Putra Renardi — penyimpanan dan kualitas data
+/monitoring/schema.sql          @vinokeenan
+/monitoring/storage.py          @vinokeenan
+/monitoring/pipeline.py         @vinokeenan
+
+# Rafasya Azka Nurfadhilah — orkestrasi dan integrasi
+/monitoring/workflow.py         @RafasyaAzkan
+/monitoring/__init__.py         @RafasyaAzkan
+/run.py                         @RafasyaAzkan
+/config.toml                    @RafasyaAzkan
+/requirements.txt               @RafasyaAzkan
+/README.md                      @RafasyaAzkan
+/.gitignore                     @RafasyaAzkan
+/.github/                       @RafasyaAzkan
+
+# Alexa Alfito Dealova — serving, dashboard, dan evaluasi
+# /monitoring/service.py          @AlexaDealova @GANTI-username-achmad
+/monitoring/web/                @AlexaDealova
+/tests/                         @AlexaDealova
+/bukti/                         @AlexaDealova
+
+# Catatan kontribusi: tiap anggota memiliki berkasnya sendiri
+/docs/kontribusi/01-achmad-akuisisi-streaming.md   @GANTI-username-achmad
+/docs/kontribusi/02-alviano-storage-kualitas.md    @vinokeenan
+/docs/kontribusi/03-rafasya-orkestrasi.md          @RafasyaAzkan
+/docs/kontribusi/04-alexa-dashboard-evaluasi.md    @AlexaDealova
