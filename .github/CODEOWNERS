@@ -5,8 +5,8 @@
 *                               @RafasyaAzkan
 
 # Achmad Roychanul Arifin — akuisisi data dan streaming
-# /monitoring/simulator.py        @GANTI-username-achmad
-# /data/                          @GANTI-username-achmad
+/monitoring/simulator.py        @ryychnnn1
+/data/                          @ryychnnn1
 
 # Alviano Keenan Putra Renardi — penyimpanan dan kualitas data
 /monitoring/schema.sql          @vinokeenan
@@ -24,13 +24,13 @@
 /.github/                       @RafasyaAzkan
 
 # Alexa Alfito Dealova — serving, dashboard, dan evaluasi
-# /monitoring/service.py          @AlexaDealova @GANTI-username-achmad
+/monitoring/service.py          @AlexaDealova @ryychnnn1
 /monitoring/web/                @AlexaDealova
 /tests/                         @AlexaDealova
 /bukti/                         @AlexaDealova
 
 # Catatan kontribusi: tiap anggota memiliki berkasnya sendiri
-/docs/kontribusi/01-achmad-akuisisi-streaming.md   @GANTI-username-achmad
+/docs/kontribusi/01-achmad-akuisisi-streaming.md   @ryychnnn1
 /docs/kontribusi/02-alviano-storage-kualitas.md    @vinokeenan
 /docs/kontribusi/03-rafasya-orkestrasi.md          @RafasyaAzkan
 /docs/kontribusi/04-alexa-dashboard-evaluasi.md    @AlexaDealova
