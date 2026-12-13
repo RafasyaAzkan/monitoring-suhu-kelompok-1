@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitoring Suhu Ruang 01</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-content">
+      <a class="brand" href="#suhu"><span class="brand-mark" aria-hidden="true"></span>Ruang 01</a>
+      <nav aria-label="Bagian dashboard">
+        <a href="#suhu">Suhu</a><a href="#workflow">Workflow</a><a href="#kualitas">Kualitas data</a>
+      </nav>
+      <span id="connection" class="pill neutral" role="status">Menghubungkan</span>
+    </div>
+  </header>
+
+  <main class="wrap" id="suhu">
+    <div class="intro">
+      <div>
+        <p class="context">Pemrosesan dan Infrastruktur Data</p>
+        <h1>Monitoring suhu ruangan</h1>
+        <p class="subtext">Sensor simulasi Ruang 01. Semua waktu ditampilkan dalam WIB.</p>
+      </div>
+      <div class="update-time">Diperbarui <strong id="updated">—</strong></div>
+    </div>
+
+    <section class="metrics" aria-label="Indikator utama">
+      <article class="metric primary">
+        <h2>Suhu terbaru</h2>
+        <p><strong id="latest">—</strong> <span>°C</span></p>
+        <small id="latest-time">Menunggu pembacaan valid</small>
+      </article>
+      <article class="metric">
+        <h2>Pembacaan valid</h2>
+        <p><strong id="valid-count">—</strong></p>
+        <small id="raw-count">Dari data mentah batch dan stream</small>
+      </article>
+      <article class="metric">
+        <h2>Data tersaring</h2>
+        <p><strong id="rejected-count">—</strong></p>
+        <small id="rejected-detail">Duplikat dan data tidak valid</small>
+      </article>
+      <article class="metric">
+        <h2>Latensi proses</h2>
+        <p><strong id="latency">—</strong> <span>ms</span></p>
+        <small id="latency-samples">Rata-rata pesan streaming terakhir</small>
+      </article>
+    </section>
+
+    <div class="overview">
+      <section class="panel chart-panel" aria-labelledby="stream-title">
+        <div class="panel-head">
+          <div><h2 id="stream-title">Suhu per menit</h2><p>Rata-rata pembacaan streaming dalam setiap menit WIB</p></div>
+          <span id="stream-state" class="pill neutral">Menunggu data</span>
+        </div>
+        <div class="chart-area">
+          <canvas id="stream-chart" role="img" aria-label="Grafik rata-rata suhu per menit"></canvas>
+          <p id="chart-empty" class="empty-chart">Grafik akan muncul setelah ada pembacaan valid.</p>
+        </div>
+        <div class="chart-footer"><span class="legend-mark"></span><span>Rata-rata suhu (°C)</span><span class="chart-note" id="window-info">30 jendela terbaru</span></div>
+      </section>
+      <section class="panel" aria-labelledby="history-title">
+        <div class="panel-head">
+          <div><h2 id="history-title">Riwayat harian</h2><p>Ringkasan CSV dari workflow batch</p></div>
+          <span id="history-count" class="pill neutral">0 hari</span>
+        </div>
+        <div class="table-scroll history-table">
+          <table>
+            <thead><tr><th scope="col">Tanggal</th><th scope="col">Min.</th><th scope="col">Rerata</th><th scope="col">Maks.</th></tr></thead>
+            <tbody id="daily"><tr><td colspan="4" class="empty">Menunggu batch</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel section" id="workflow" aria-labelledby="workflow-title">
+      <div class="panel-head">
+        <div><h2 id="workflow-title">Workflow batch</h2><p>Jadwal, percobaan ulang, dan hasil eksekusi</p></div>
+        <span id="workflow-state" class="pill neutral">Menunggu</span>
+      </div>
+      <div id="notifications" class="notifications" aria-live="polite"></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Run</th><th scope="col">Mulai (WIB)</th><th scope="col">Pemicu</th><th scope="col">Status</th><th scope="col">Percobaan</th><th scope="col">Baris</th><th scope="col">Durasi</th><th scope="col">Keterangan</th></tr></thead>
+          <tbody id="runs"><tr><td colspan="8" class="empty">Menunggu eksekusi</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel section" id="kualitas" aria-labelledby="quality-title">
+      <div class="panel-head"><div><h2 id="quality-title">Kualitas data</h2><p>12 pesan terbaru sebelum dan sesudah validasi</p></div></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Raw ID</th><th scope="col">Masuk (WIB)</th><th scope="col">Sumber</th><th scope="col">Nilai mentah</th><th scope="col">Hasil °C</th><th scope="col">Status</th><th scope="col">Alasan</th></tr></thead>
+          <tbody id="recent"><tr><td colspan="7" class="empty">Menunggu data</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
