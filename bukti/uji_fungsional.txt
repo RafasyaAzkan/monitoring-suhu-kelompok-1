@@ -1,0 +1,23 @@
+test_batch_dataset_and_dashboard_assets (test_pipeline.PipelineTests.test_batch_dataset_and_dashboard_assets) ... ok
+test_incomplete_csv_rolls_back_all_rows (test_pipeline.PipelineTests.test_incomplete_csv_rolls_back_all_rows) ... batch.retry run=2 attempt=1 detail=Format CSV rusak. unexpected end of data
+batch.retry run=2 attempt=2 detail=Format CSV rusak. unexpected end of data
+batch.failed run=2 attempts=3 notification=created detail=Format CSV rusak. unexpected end of data
+ok
+test_interval_scheduler_and_idempotence (test_pipeline.PipelineTests.test_interval_scheduler_and_idempotence) ... ok
+test_malformed_json_is_audited (test_pipeline.PipelineTests.test_malformed_json_is_audited) ... ok
+test_parallel_replays_only_commit_one_measurement (test_pipeline.PipelineTests.test_parallel_replays_only_commit_one_measurement) ... ok
+test_retry_exhausted_notifies_then_recovers (test_pipeline.PipelineTests.test_retry_exhausted_notifies_then_recovers) ... batch.retry run=2 attempt=1 detail=File histori.csv tidak ditemukan.
+batch.retry run=2 attempt=2 detail=File histori.csv tidak ditemukan.
+batch.failed run=2 attempts=3 notification=created detail=File histori.csv tidak ditemukan.
+ok
+test_stream_window_including_late_event (test_pipeline.PipelineTests.test_stream_window_including_late_event) ... ok
+test_token_protection_and_readonly_connection (test_pipeline.PipelineTests.test_token_protection_and_readonly_connection) ... service.unauthorized route=/api/readings
+service.unauthorized route=/api/batch/run
+ok
+test_normalization_and_timezone (test_pipeline.QualityTests.test_normalization_and_timezone) ... ok
+test_quality_reasons (test_pipeline.QualityTests.test_quality_reasons) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.368s
+
+OK
