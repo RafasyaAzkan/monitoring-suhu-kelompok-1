@@ -1,0 +1,32 @@
+{
+  "environment": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "python": "3.12.16",
+    "sqlite": "3.53.1"
+  },
+  "batch": {
+    "run_id": 1,
+    "trigger": "startup",
+    "status": "success",
+    "started_at": "2026-12-07T16:31:37.811+07:00",
+    "finished_at": "2026-12-07T16:31:37.827+07:00",
+    "attempts": 1,
+    "rows_read": 676,
+    "accepted": 672,
+    "duplicate": 1,
+    "invalid": 3,
+    "duration_ms": 17.448,
+    "detail": "7 ringkasan tanggal diperbarui."
+  },
+  "stream": {
+    "submitted": 120,
+    "accepted": 120,
+    "roundtrip_median_ms": 0.997,
+    "roundtrip_p95_ms": 1.27,
+    "wall_seconds": 0.126,
+    "throughput_per_second": 950.12,
+    "recent_processing_avg_ms": 0.167,
+    "window_samples": 120
+  }
+}
