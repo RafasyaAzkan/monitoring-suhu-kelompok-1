@@ -38,7 +38,3 @@
 - `test_batch_dataset_and_dashboard_assets`: `data/contoh.csv` → 5 valid, 1 duplikat, 3 invalid; 26 °C dan 27 °C.
 - `test_malformed_json_is_audited`: JSON rusak tetap tercatat di raw.
 - `test_incomplete_csv_rolls_back_all_rows`: CSV rusak → rollback.
-
-## Bagian laporan
-
-Subbab 2.3, 3.2, 3.3, 5.4.
