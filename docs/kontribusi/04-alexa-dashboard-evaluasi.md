@@ -54,7 +54,3 @@ py -3 run.py quality      # saat demo berjalan, lihat tabel Kualitas data
 | Dashboard | Demo terpandu pada tahap 3 mencatat 684 pesan, 678 valid, 2 duplikat dan 4 ditolak |
 
 Angka benchmark bergantung pada mesin. Jika `tests.measure` dijalankan di laptop lain, angkanya akan berbeda. Yang dilaporkan adalah hasil di `bukti/hasil_pengujian.json`.
-
-## Bagian laporan
-
-Subbab 3.6, 4.1–4.2, BAB V.
