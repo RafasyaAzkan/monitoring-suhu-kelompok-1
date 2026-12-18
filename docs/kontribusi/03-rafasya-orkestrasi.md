@@ -46,10 +46,3 @@ Buka URL di terminal dan ikuti enam tahap dalam [panduan revisi](../REVISI.md). 
 ## Bagian laporan
 
 Bagian 8.D–8.H, 9 dan 10.
-
-## Siap ditanya
-
-- **Kenapa tidak pakai Airflow?** Hanya ada satu alur batch. Jadwal, urutan, retry, status, dan notifikasi sudah ditangani `BatchWorkflow` tanpa layanan tambahan.
-- **Kenapa run #3 pada demo terpandu gagal sekitar 4 detik?** Dua jeda retry × 2 detik + waktu proses.
-- **Kalau pindah ke cloud?** Satu VM + volume persisten untuk SQLite dan CSV, reverse proxy HTTPS. Beban naik → PostgreSQL, broker pesan, scheduler terpisah.
-- **Kenapa interval dihitung sejak run selesai?** Agar run tidak bertumpuk jika satu batch berjalan lama.
