@@ -9,8 +9,8 @@ import json
 import logging
 import sqlite3
 
-from .pipeline import CSV_FIELDS, refresh_day, store_event
-from .storage import timestamp, transaction
+from .pipeline import CSV_FIELDS, refresh_daily_batch, store_event
+from .storage import history_loaded, timestamp, transaction
 
 
 LOG = logging.getLogger('workflow')
@@ -97,33 +97,30 @@ class BatchWorkflow:
                           run_id, attempt, detail)
                 return
 
-    def _load(self, run_id: int, started: float) -> None:
+    def _import_history(self, connection: sqlite3.Connection, run_id: int) -> None:
+        """Hanya dijalankan sampai impor pertama berhasil dalam database ini."""
         file_bytes = self.source.read_bytes()
-        checksum = hashlib.sha256(file_bytes).hexdigest()
-        counts = dict.fromkeys(('accepted', 'duplicate', 'invalid'), 0)
+        reader = csv.DictReader(io.StringIO(file_bytes.decode('utf-8-sig'), newline=''),
+                                restkey='__extra__', strict=True)
+        if (not reader.fieldnames or len(reader.fieldnames) != len(CSV_FIELDS)
+                or set(reader.fieldnames) != set(CSV_FIELDS)):
+            raise ValueError('Header CSV harus memuat lima kolom sesuai kontrak data.')
+        for record in reader:
+            store_event(connection, 'batch', json.dumps(record, ensure_ascii=False),
+                        run_id=run_id, csv_line=reader.line_num)
+        if reader.line_num <= 1:
+            raise ValueError('CSV historis belum berisi pembacaan.')
+        connection.execute('INSERT INTO batch_files VALUES (?, ?)',
+                           (hashlib.sha256(file_bytes).hexdigest(), run_id))
+
+    def _load(self, run_id: int, started: float) -> None:
         with transaction(self.database) as connection:
-            already_loaded = connection.execute(
-                'SELECT 1 FROM batch_files WHERE sha256 = ?', (checksum,),
-            ).fetchone()
-            if already_loaded:
-                detail = 'Isi CSV sama dengan file yang sudah diproses.'
-            else:
-                text = file_bytes.decode('utf-8-sig')
-                reader = csv.DictReader(io.StringIO(text, newline=''), restkey='__extra__', strict=True)
-                if (not reader.fieldnames or len(reader.fieldnames) != len(CSV_FIELDS)
-                        or set(reader.fieldnames) != set(CSV_FIELDS)):
-                    raise ValueError('Header CSV harus memuat lima kolom sesuai kontrak data.')
-                affected_days = set()
-                for record in reader:
-                    outcome = store_event(connection, 'batch', json.dumps(record, ensure_ascii=False),
-                                          run_id=run_id, csv_line=reader.line_num)
-                    counts[outcome['outcome']] += 1
-                    if outcome['date_wib']:
-                        affected_days.add(outcome['date_wib'])
-                for date_wib in sorted(affected_days):
-                    refresh_day(connection, date_wib)
-                connection.execute('INSERT INTO batch_files VALUES (?, ?)', (checksum, run_id))
-                detail = f'{len(affected_days)} ringkasan tanggal diperbarui.'
+            initial = not history_loaded(connection)
+            if initial:
+                self._import_history(connection, run_id)
+            counts, days = refresh_daily_batch(connection, run_id)
+            stage = 'Impor CSV dan rekap awal' if initial else 'Batch SQLite'
+            detail = f"{stage}. {counts['accepted']} valid, {days} tanggal diperbarui."
 
             ended = timestamp()
             connection.execute(

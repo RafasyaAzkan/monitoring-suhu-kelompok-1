@@ -147,11 +147,20 @@ def dashboard(database: Path, stream_interval: float) -> dict:
         minutes = rows(connection, '''SELECT minute_wib, samples, round(sum_c / samples, 3) AS avg_c,
                          min_c, max_c FROM minute_summary ORDER BY minute_wib DESC LIMIT 30''')
         daily = rows(connection, 'SELECT * FROM daily_summary ORDER BY date_wib DESC LIMIT 14')
+        batch = dict(connection.execute(
+            '''SELECT p.last_raw_id, p.run_id, w.finished_at,
+                      (SELECT coalesce(sum(samples), 0) FROM daily_summary) AS summarized,
+                      (SELECT count(*) FROM measurements WHERE raw_id > p.last_raw_id) AS pending,
+                      (SELECT count(*) FROM measurements WHERE source = 'batch') AS csv_valid,
+                      (SELECT count(*) FROM measurements WHERE source = 'stream') AS stream_valid
+               FROM batch_progress p LEFT JOIN workflow_runs w ON w.run_id = p.run_id
+               WHERE p.id = 1'''
+        ).fetchone())
         runs = rows(connection, 'SELECT * FROM workflow_runs ORDER BY run_id DESC LIMIT 8')
         alerts = rows(connection, '''SELECT * FROM notifications
                         ORDER BY resolved_at IS NOT NULL, notification_id DESC LIMIT 5''')
         recent_raw = rows(connection, '''SELECT r.raw_id, r.source, r.received_at, r.payload, r.outcome,
-                           r.reason, m.temperature_c FROM raw_events AS r
+                           r.reason, m.temperature_c, m.observed_at FROM raw_events AS r
                            LEFT JOIN measurements AS m ON m.raw_id = r.raw_id
                            ORDER BY r.raw_id DESC LIMIT 12''')
         for row in recent_raw:
@@ -162,7 +171,7 @@ def dashboard(database: Path, stream_interval: float) -> dict:
     return {'now_wib': timestamp(), 'live': age is not None and age <= max(30, stream_interval * 3),
             'counts': {'raw': sum(totals.values()), **totals}, 'metrics': dict(metrics),
             'latest': dict(latest) if latest else None, 'minutes': list(reversed(minutes)),
-            'daily': daily, 'runs': runs, 'alerts': alerts, 'recent': recent_raw}
+            'daily': daily, 'batch': batch, 'runs': runs, 'alerts': alerts, 'recent': recent_raw}
 
 
 def rows(connection: sqlite3.Connection, sql: str) -> list[dict]:

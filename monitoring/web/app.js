@@ -12,6 +12,7 @@ const statuses = {
   retrying: ['Retry', 'warn'], accepted: ['Valid', 'good'], duplicate: ['Duplikat', 'warn'],
   invalid: ['Ditolak', 'bad']
 };
+const stamp = (value) => value ? `${date(value.slice(0, 10))}, ${clock(value)}` : '—';
 const triggers = { startup: 'Mulai aplikasi', scheduled: 'Jadwal', manual: 'Manual' };
 const reasons = {
   malformed_json: 'JSON tidak valid', invalid_shape: 'Struktur baris tidak valid',
@@ -154,9 +155,14 @@ function render(data) {
   out('latest', number(data.latest?.temperature_c, 2));
   out('latest-time', data.latest ? `Dibaca ${clock(data.latest.observed_at)} WIB` : 'Menunggu pembacaan valid');
   out('valid-count', number(data.counts.accepted, 0));
-  out('raw-count', `Dari ${number(data.counts.raw, 0)} pesan mentah`);
+  const batch = data.batch;
+  out('raw-count', `${number(batch.csv_valid, 0)} CSV · ${number(batch.stream_valid, 0)} sensor`);
+  out('batch-progress', `${number(batch.summarized, 0)} sampel direkap · ${number(batch.pending, 0)} valid menunggu batch`);
+  const checkpoint = batch.run_id == null ? 'Belum ada batch berhasil' :
+    `Batch #${batch.run_id} selesai ${stamp(batch.finished_at)} WIB · hingga Raw ID ${batch.last_raw_id}`;
+  out('batch-detail', checkpoint);
   out('rejected-count', number(data.counts.invalid + data.counts.duplicate, 0));
-  out('rejected-detail', `${data.counts.duplicate} duplikat · ${data.counts.invalid} tidak valid`);
+  out('rejected-detail', `${data.counts.duplicate} duplikat · ${data.counts.invalid} ditolak dari ${number(data.counts.raw, 0)} pesan`);
   out('latency', number(data.metrics.avg_ms, 3));
   out('latency-samples', `Rata-rata ${data.metrics.samples} pesan streaming`);
   out('history-count', `${data.daily.length} hari`);
@@ -164,7 +170,7 @@ function render(data) {
   windows = data.minutes;
   drawChart();
 
-  fillTable('daily', data.daily, [(row) => date(row.date_wib), (row) => number(row.min_c),
+  fillTable('daily', data.daily, [(row) => date(row.date_wib), (row) => number(row.samples, 0), (row) => number(row.min_c),
     (row) => number(row.avg_c), (row) => number(row.max_c)], 'Menunggu batch');
   formatStatus(get('workflow-state'), ...(statuses[data.runs[0]?.status] || ['Menunggu', 'neutral']));
   showNotifications(data.alerts);
@@ -172,9 +178,11 @@ function render(data) {
     (row) => triggers[row.trigger], (row) => badge(row.status), (row) => row.attempts,
     (row) => row.rows_read, (row) => row.duration_ms == null ? '—' : `${number(row.duration_ms)} ms`,
     (row) => row.detail || '—'], 'Menunggu eksekusi');
-  fillTable('recent', data.recent, [(row) => `#${row.raw_id}`, (row) => clock(row.received_at),
-    (row) => row.source, (row) => row.input, (row) => number(row.temperature_c, 3),
-    (row) => badge(row.outcome), (row) => reasons[row.reason] || '—'], 'Menunggu data');
+  fillTable('recent', data.recent, [(row) => `#${row.raw_id}`, (row) => stamp(row.received_at), (row) => stamp(row.observed_at),
+    (row) => row.source === 'batch' ? 'CSV' : 'Sensor', (row) => row.input, (row) => number(row.temperature_c, 3),
+    (row) => badge(row.outcome), (row) => reasons[row.reason] || '—',
+    (row) => row.outcome !== 'accepted' ? 'Dikecualikan' :
+      row.raw_id <= batch.last_raw_id ? 'Direkap' : 'Menunggu'], 'Menunggu data');
 }
 
 let refreshing = false;

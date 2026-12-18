@@ -137,9 +137,46 @@ def refresh_day(connection: sqlite3.Connection, date_wib: str) -> None:
     connection.execute(
         '''INSERT INTO daily_summary
            SELECT date_wib, count(*), avg(temperature_c), min(temperature_c), max(temperature_c)
-           FROM measurements WHERE source = 'batch' AND date_wib = ? GROUP BY date_wib
+           FROM measurements WHERE date_wib = ? GROUP BY date_wib
            ON CONFLICT(date_wib) DO UPDATE SET
              samples = excluded.samples, avg_c = excluded.avg_c,
              min_c = excluded.min_c, max_c = excluded.max_c''',
         (date_wib,),
     )
+
+
+def refresh_daily_batch(connection: sqlite3.Connection, run_id: int) -> tuple[dict, int]:
+    """Periksa rentang audit baru, lalu hitung ulang hanya tanggal yang berubah.
+
+    Pemanggil memegang transaksi BEGIN IMMEDIATE. Semua bacaan dalam transaksi
+    ini stabil sampai ringkasan, posisi terakhir, dan status run tersimpan.
+    """
+    last = connection.execute('SELECT last_raw_id FROM batch_progress WHERE id = 1').fetchone()[0]
+    counts = dict.fromkeys(('accepted', 'duplicate', 'invalid'), 0)
+    affected_days = set()
+    # Urutan penerimaan menentukan data baru. Tanggal pengamatan menentukan
+    # rekap yang harus diperbarui, termasuk untuk pesan yang datang terlambat.
+    records = connection.execute(
+        '''SELECT r.raw_id, r.outcome, r.source, m.date_wib, m.temperature_c,
+                  m.source AS measurement_source
+           FROM raw_events r LEFT JOIN measurements m ON m.raw_id = r.raw_id
+           WHERE r.raw_id > ? ORDER BY r.raw_id''', (last,),
+    )
+    for row in records:
+        last = row['raw_id']
+        outcome = row['outcome']
+        if outcome == 'accepted':
+            if (not row['date_wib'] or row['measurement_source'] != row['source']
+                    or not 0 <= row['temperature_c'] <= 60):
+                raise ValueError(f'Pengukuran tidak konsisten dengan raw_id {last}.')
+            affected_days.add(row['date_wib'])
+        elif outcome not in ('duplicate', 'invalid') or row['date_wib'] is not None:
+            raise ValueError(f'Status audit tidak konsisten pada raw_id {last}.')
+        counts[outcome] += 1
+
+    for day in sorted(affected_days):
+        refresh_day(connection, day)
+    connection.execute(
+        'UPDATE batch_progress SET last_raw_id = ?, run_id = ? WHERE id = 1', (last, run_id),
+    )
+    return counts, len(affected_days)
