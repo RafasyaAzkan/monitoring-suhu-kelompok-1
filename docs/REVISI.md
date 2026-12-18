@@ -50,16 +50,6 @@ py -3 -c "import sqlite3 as s; c=s.connect('file:runtime/suhu.sqlite3?mode=ro',u
 Get-Content .\runtime\pipeline.log -Tail 12
 ```
 
-## Pertanyaan yang mungkin diajukan
-
-- **Mengapa masih ada CSV?** CSV memberi riwayat tujuh hari untuk analisis pada penggunaan pertama. Setelah impor berhasil, aplikasi bisa dijalankan kembali tanpa CSV. Impor yang gagal belum diberi tanda selesai dan akan dicoba ulang.
-- **Apakah server memvalidasi dua kali?** API memeriksa akses dan format permintaan. Setelah pesan dicatat, server memvalidasi isinya. Batch memeriksa konsistensi hasil dan memilih pengukuran yang dapat direkap. Simulator hanya menghasilkan serta mengirim pesan.
-- **Bagaimana dengan sensor yang terlambat?** Posisi baru mengikuti urutan penerimaan `raw_id`. Pengelompokan harian mengikuti waktu pengamatan `observed_at` dalam WIB. Pesan kemarin yang tiba hari ini bisa memperbarui rekap kemarin.
-- **Mengapa hitung ulang satu tanggal?** Penggantian rekap berdasarkan semua pengukuran valid tanggal itu menjaga jumlah dan rata-rata ketika data terlambat masuk. Rata-rata dihitung dari sampel, sehingga setiap pembacaan berbobot sama.
-- **Mengapa jumlah valid bisa lebih tinggi daripada rekap?** Pengukuran valid sudah ada di `measurements`, sedangkan pembaruan harian menunggu batch. Indikator total mencakup seluruh tanggal. Tabel hanya menampilkan 14 tanggal terbaru.
-- **Apa yang terjadi pada database lama?** Aplikasi mengenali riwayat impor di `batch_files`. Tabel `batch_progress` dibuat otomatis. Pada pembaruan pertama, sistem memeriksa data yang sudah tersimpan sejak awal untuk memasukkan data stream lama. Run berikutnya hanya memeriksa baris setelah penanda terakhir.
-- **Apa batasannya?** Satu ruangan simulasi, satu host, dan data yang ditambahkan berurutan. Perubahan manual pada pengukuran lama tidak memicu koreksi otomatis. Data historis dari sumber berbeda perlu menggunakan ID konsisten untuk pengukuran yang sama.
-
 ## Bukti yang dapat diperiksa
 
 - [Eksekusi jadwal 60 detik dan restart](../bukti/jadwal_60_detik.json)
