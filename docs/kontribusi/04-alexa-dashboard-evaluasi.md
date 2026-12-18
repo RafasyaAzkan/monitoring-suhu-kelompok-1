@@ -58,11 +58,3 @@ Angka benchmark bergantung pada mesin. Jika `tests.measure` dijalankan di laptop
 ## Bagian laporan
 
 Subbab 3.6, 4.1–4.2, BAB V.
-
-## Siap ditanya
-
-
-- **Bagaimana memastikan dashboard berasal dari pipeline?** Dashboard hanya membaca `/api/dashboard`, yang query ke tabel olahan dan ringkasan; baris audit bisa ditelusuri ke `raw_id`.
-- **Apa arti p95 1,694 ms?** 95% pengiriman selesai ≤ 1,694 ms pada uji itu (satu pengirim berurutan, loopback).
-- **Kenapa angka di layar bisa tertinggal ±2 detik?** Polling setiap 2 detik; itu terpisah dari latensi pemrosesan.
-- **Kenapa endpoint baca tidak pakai token?** Server hanya mendengar di 127.0.0.1 dan endpoint baca tidak mengubah data; endpoint tulis yang dilindungi.
