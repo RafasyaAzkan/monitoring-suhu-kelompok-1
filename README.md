@@ -14,60 +14,40 @@ py -3 run.py demo
 
 Di Linux atau macOS, gunakan `python3 run.py demo`. Semua komponen berjalan dengan pustaka standar Python. Biarkan terminal terbuka. Tekan Ctrl+C untuk mengakhiri demo.
 
-Mode `demo` membuat CSV untuk tujuh hari penuh sebelum hari ini jika CSV belum tersedia, memulai workflow batch, lalu mengirim JSON setiap 10 detik ke API lokal. Ringkasan harian segera muncul setelah batch pertama. Grafik menerima titik pertama ketika pembacaan streaming valid masuk. Titik berikutnya muncul setelah menit WIB berganti.
+Mode `demo` membuat riwayat tujuh hari jika database belum pernah mengimpor CSV dan berkasnya belum ada. Setelah impor berhasil, sensor simulasi tetap mengirim JSON setiap 10 detik. Batch berikutnya memperbarui ringkasan harian dari **pengukuran yang tersimpan di SQLite**. CSV boleh dipindahkan setelah impor berhasil.
 
-Jika port 8000 dipakai, jalankan `py -3 run.py demo --port 8010` dan buka alamat yang dicetak di terminal. Gunakan port yang sama untuk perintah `quality`, `batch`, dan `simulate`.
+Jika port 8000 dipakai, jalankan `py -3 run.py demo --port 8010` dan gunakan port yang sama untuk perintah `quality`, `batch`, dan `simulate`. Gunakan satu server per direktori data. Versi ini mengenali database lama dan memasukkan pengukuran sensor terdahulu ke dalam rekap pada batch pertama. Data lama tidak perlu dihapus.
 
-## Skenario demo
+## Bagaimana membuktikan revisinya?
 
-1. Tunjukkan **Riwayat harian** dan run awal **Berhasil**. File bawaan hasil generator berisi 676 baris. Ada 672 pengukuran valid, satu duplikat, dan tiga baris tidak valid.
-2. Tunjukkan **Suhu terbaru** dan **Suhu per menit**. Saat menit berganti, nilai masuk ke jendela berikutnya. Dashboard membaca data hasil pipeline setiap dua detik.
-3. Buka terminal kedua di direktori yang sama. Jalankan `py -3 run.py quality` dan lihat tabel **Kualitas data**. Input `77,0 F` menjadi 25 °C. Pesan yang dikirim ulang tercatat sebagai duplikat. Suhu kosong dan 99 °C tercatat sebagai ditolak.
-4. Untuk menguji kegagalan, gunakan riwayat hasil generator. Di terminal kedua, geser nama file sementara dan antrekan batch manual.
+1. Pada mode biasa, lihat **Pembacaan valid** dan **Riwayat harian**. Jumlah pengukuran yang menunggu batch dapat bertambah sementara grafik menit langsung diperbarui.
+2. Setelah sekitar 60 detik, cari pemicu **Jadwal** pada **Workflow batch**. Perhatikan pertambahan sampel hari ini. Tabel **Kualitas data** menampilkan asal, waktu pengamatan valid, status, alasan dan keikutsertaan dalam rekap.
+3. Untuk memicu batch segera, jalankan `py -3 run.py batch` dari terminal kedua. `py -3 run.py quality` mengirim kasus Fahrenheit, duplikat, suhu kosong dan suhu di luar rentang.
+4. Untuk demonstrasi kegagalan dan pemulihan, jalankan demo terpandu berikut di direktori proyek. Buka URL yang dicetak, lalu tekan Enter di terminal saat siap lanjut.
 
-   ```powershell
-   Rename-Item .\runtime\histori.csv histori.simpan.csv
-   py -3 run.py batch
-   ```
+```powershell
+py -3 -m tests.demo_revisi
+```
 
-   Perhatikan status **Retry**, **Gagal**, dan notifikasi di panel **Workflow batch**. Setelah status gagal terlihat, kembalikan sumber dan antrekan batch.
+Demo terpandu memakai port dan database sementara tersendiri. Jalur manual mempertahankan setiap tahap agar bisa dijelaskan. Enam nilai valid menambah rekap dari 672 ke 678, satu penulisan ditunda oleh kegagalan uji, lalu pemulihan menaikkan jumlah ke 679. Pengulangan tanpa data baru mempertahankan 679.
 
-   ```powershell
-   Rename-Item .\runtime\histori.simpan.csv histori.csv
-   py -3 run.py batch
-   ```
-
-   Status run menjadi **Berhasil** dan notifikasi terdahulu diberi waktu pemulihan. Periksa `runtime/pipeline.log` untuk jumlah percobaan dan hasil setiap batch.
+**[Panduan demonstrasi, penjelasan revisi, dan bukti uji](docs/REVISI.md)**
 
 ## Arsitektur
 
-```mermaid
-flowchart TD
-    CSV[CSV historis] --> B[Workflow batch terjadwal]
-    S[Simulator suhu] --> H[API penerima streaming]
-    B --> R[Data mentah SQLite]
-    H --> R
-    R --> V[Validasi dan normalisasi]
-    V --> M[Pembacaan valid SQLite]
-    M --> D[Ringkasan harian batch]
-    M --> J[Jendela satu menit stream]
-    D --> A[API baca dan dashboard]
-    J --> A
-```
+![Alur impor awal, streaming, rekap SQLite, dan dashboard](docs/arsitektur.png)
 
 | Komponen | Cara kerja |
 |---|---|
-| Sumber batch | CSV UTF-8 berisi lima kolom. Generator menyimpan satu pembacaan tiap 15 menit untuk tujuh hari sebelum demo. `data/contoh.csv` menyediakan dataset kecil untuk pengujian. |
-| Sumber stream | Simulator mengirim satu POST JSON per pembacaan ke `127.0.0.1`; interval normal 10 detik. Pemrosesan terjadi saat setiap pesan masuk. Pengiriman ulang memakai ID pesan yang sama. |
-| Penyimpanan | SQLite dalam mode WAL. `raw_events` menyimpan input dan hasil audit. `measurements` menyimpan nilai valid dan dinormalisasi. Ringkasan batch dan stream memiliki tabel masing-masing. |
-| Transformasi | Validasi struktur, ID, ruang, waktu ber-offset, suhu, dan satuan. Angka desimal dengan koma diterima dan Fahrenheit diubah ke Celsius. Rentang simulasi 0–60 °C dan ruang `R01`. |
-| Agregasi | Batch menghitung jumlah, rata-rata, minimum, dan maksimum per hari WIB. Stream menghitung statistik pada interval menit WIB berdasarkan waktu observasi. Pesan valid yang datang terlambat memperbarui menit terkait. |
-| Orkestrasi | Startup mengeksekusi batch awal. Scheduler memulai batch berikutnya setelah interval terkonfigurasi. Setiap run mempunyai status dan jumlah percobaan. Percobaan yang habis memicu notifikasi di dashboard. |
-| Pengamatan | Dashboard menampilkan perhitungan suhu, jumlah input/valid/ditolak, rata-rata latensi pemrosesan 60 pesan stream terakhir, riwayat workflow, dan notifikasi. Log lokal berotasi sampai dua arsip. |
+| Impor historis | CSV UTF-8 berisi 676 baris data simulasi, termasuk 672 pengukuran valid dengan interval 15 menit selama tujuh hari sebelum demo, satu duplikat dan tiga baris tidak valid. `batch_files` menandai bahwa impor awal sudah berhasil. |
+| Stream | Simulator mengirim satu POST JSON per pembacaan. Server mencatat pesan asli dan memvalidasi data. Hanya pengukuran sensor yang valid dan unik memperbarui `minute_summary`. |
+| Penyimpanan | `runtime/suhu.sqlite3` dalam mode WAL. `raw_events` menyimpan masukan, status dan alasan. `measurements` menyimpan pengukuran valid dengan `event_id` unik, sumber dan waktu pengamatan. |
+| Transformasi | Server memeriksa struktur, ID, ruang R01, waktu berzona, suhu serta satuan. Suhu diubah ke Celsius dengan rentang 0–60 °C, waktu ke WIB. |
+| Batch SQLite | Periksa audit setelah `batch_progress.last_raw_id`. Cocokkan hasil validasi dengan pengukuran, kecualikan duplikat dan data invalid. Untuk setiap tanggal terdampak, hitung ulang jumlah, rata-rata, minimum dan maksimum dari semua pengukuran valid CSV dan sensor. Simpan hasil di `daily_summary`. |
+| Orkestrasi | Pada startup, jadwal atau pemicu manual, workflow mengimpor CSV hanya jika belum pernah berhasil. Setiap batch memeriksa data SQLite baru dan mencatat hasilnya. Kegagalan dicoba ulang, lalu diberi notifikasi jika tiga percobaan habis. |
+| Pemantauan | Dashboard memperbarui tampilan setiap dua detik. Grafik memakai 30 menit observasi terbaru yang memiliki data, tabel harian menampilkan 14 tanggal terbaru, dan total rekap mencakup seluruh tanggal. Log berotasi dengan dua arsip. |
 
-Data batch dimuat ke staging mentah sebelum divalidasi. Ringkasan harian dibangun dari pembacaan valid. Pada stream, penyimpanan mentah, validasi, serta pembaruan ringkasan terjadi dalam satu transaksi per pesan. Batch memakai transaksi per versi file. Jika file gagal diparse, transaksi dibatalkan dan scheduler mencoba kembali.
-
-ID `event_id` unik pada data olahan. Pengulangan input tetap terlihat sebagai catatan audit bila diterima sebagai pesan baru. Hash SHA-256 mencegah pembacaan ulang file batch yang identik. File batch yang diperbarui boleh memuat ID lama dan ID baru. Untuk menambah pembacaan gunakan ID baru.
+Batch memperbarui rekap dan posisi terakhir dalam satu transaksi. Jika commit gagal, keduanya tetap pada keadaan sebelumnya. Urutan `raw_id` menangkap pengiriman yang terlambat. Tanggal WIB hasil konversi waktu pengamatan menentukan rekap yang berubah. Seluruh pengukuran untuk tanggal itu dihitung ulang sehingga eksekusi berikutnya tidak menggandakan data. Isi CSV yang diganti setelah impor diabaikan. Gunakan direktori baru melalui `--data-dir runtime/latihan` untuk mencoba histori lain.
 
 ### Kontrak data
 
@@ -106,6 +86,7 @@ Di direktori proyek, jalankan perintah berikut. Unit dan integrasi memakai datab
 ```powershell
 py -3 -m unittest discover -s tests -v
 py -3 -m tests.measure
+py -3 -m tests.demo_revisi --auto
 ```
 
 Benchmark mengukur waktu dari pengiriman HTTP sampai respons commit diterima, serta laju permintaan berurutan. Latensi pada dashboard mengukur pemrosesan internal dan dirata-ratakan dari 60 pesan terakhir. Waktu polling browser di luar kedua ukuran ini.
@@ -126,7 +107,7 @@ Benchmark mengukur waktu dari pengiriman HTTP sampai respons commit diterima, se
 
 Layanan membutuhkan Python 3.11+, browser dengan dukungan JavaScript modern, port lokal bebas, dan disk yang dapat ditulis. Satu sensor pada interval 10 detik menghasilkan sekitar 8.640 pesan sehari. SQLite cocok dengan pemrosesan satu host dan penulisan ringan. Jika proyek dioperasikan berbulan-bulan, pertimbangkan retensi data mentah dan arsip log.
 
-Pada VM cloud satu host, direktori data dapat ditempatkan di volume persisten. Gunakan server aplikasi produksi dan reverse proxy HTTPS dengan akses terautentikasi untuk dashboard. Jika jumlah sensor dan penulis bertambah, PostgreSQL dapat menggantikan database file, broker dapat menerima aliran sensor, dan workflow batch dapat dipindahkan ke scheduler terpisah. Isi PDF dengan URL repo setelah unggahan dan pastikan dosen memiliki akses selama penilaian.
+Pada VM cloud satu host, direktori data dapat ditempatkan di volume persisten. Gunakan server aplikasi produksi dan reverse proxy HTTPS dengan akses terautentikasi untuk dashboard. Jika jumlah sensor dan penulis bertambah, PostgreSQL dapat menggantikan database file, broker dapat menerima aliran sensor, dan workflow batch dapat dipindahkan ke scheduler terpisah.
 
 ## Tim dan kontribusi
 
@@ -139,4 +120,4 @@ Kelompok 1, Pemrosesan dan Infrastruktur Data Kelas A.
 | Rafasya Azka Nurfadhilah | 245150307111031 | Orkestrasi dan integrasi |
 | Alexa Alfito Dealova | 245150307111033 | Serving, dashboard, dan evaluasi |
 
-Rincian setiap anggota ada di [`docs/kontribusi/`](docs/kontribusi/README.md). Alur kerja Git ada di [`CONTRIBUTING.md`](CONTRIBUTING.md). Diagram arsitektur: [`docs/arsitektur.png`](docs/arsitektur.png).
+Rincian setiap anggota ada di [`docs/kontribusi/`](docs/kontribusi/README.md). Alur kerja Git ada di [`CONTRIBUTING.md`](CONTRIBUTING.md).

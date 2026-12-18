@@ -40,7 +40,7 @@ def wait_for(server, predicate):
 
 
 @contextmanager
-def running_pipeline(batch_interval=60, *, generated=False):
+def running_pipeline(batch_interval=60, *, generated=False, retry_delay=0.12):
     with TemporaryDirectory() as directory:
         history = Path(directory) / 'histori.csv'
         database = Path(directory) / 'test.sqlite3'
@@ -50,7 +50,7 @@ def running_pipeline(batch_interval=60, *, generated=False):
             shutil.copyfile(EXAMPLE, history)
         initialize(database)
         token = secrets.token_urlsafe(32)
-        flow = BatchWorkflow(database, history, batch_interval, 3, 0.12)
+        flow = BatchWorkflow(database, history, batch_interval, 3, retry_delay)
         with PipelineServer(0, database, token, flow, 10) as server:
             thread = Thread(target=server.serve_forever, kwargs={'poll_interval': 0.04})
             flow.start()
