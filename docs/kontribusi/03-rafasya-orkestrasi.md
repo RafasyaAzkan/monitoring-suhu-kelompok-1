@@ -42,7 +42,3 @@ Buka URL di terminal dan ikuti enam tahap dalam [panduan revisi](../REVISI.md). 
 - `test_scheduled_batch_without_csv` memeriksa penjadwalan setelah file dipindahkan.
 - `test_upgrade_and_restart_without_source` membuktikan migrasi data stream lama dan restart.
 - `test_incomplete_csv_rolls_back_all_rows`: rollback saat CSV rusak.
-
-## Bagian laporan
-
-Bagian 8.D–8.H, 9 dan 10.
