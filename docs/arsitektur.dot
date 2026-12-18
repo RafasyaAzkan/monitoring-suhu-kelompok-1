@@ -1,0 +1,20 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", margin="0.02", pad="0.15", nodesep="0.38", ranksep="0.28", dpi=145, splines=polyline];
+  node [shape=box, style="rounded,filled", color="#b8d6d2", fontcolor="#123b35", fillcolor="#e9f6f1", fontsize=13, fontname="DejaVu Sans", margin="0.18,0.1"];
+  edge [color="#52726e", arrowsize=0.65, penwidth=1.15, fontsize=11, fontname="DejaVu Sans",fontcolor="#3c5755"];
+  csv [label="CSV historis\nImpor awal satu kali"];
+  sim [label="Simulator sensor\nPOST JSON tiap 10 detik"];
+  raw [label="raw_events\nPesan asli dan status audit",fillcolor="#e5eefc", color="#acbfdc"];
+  norm [label="Server memeriksa isi dan ID\nKonversi ke °C dan WIB"];
+  valid [label="measurements\nPengukuran valid dan unik",fillcolor="#154f47",fontcolor="white"];
+  bad [label="Duplikat atau ditolak\nAlasan tercatat di raw_events", fillcolor="#fff3e0",color="#e4c997",fontcolor="#81450e"];
+  minute [label="Stream per menit WIB\nminute_summary"];
+  daily [label="Batch SQLite tiap 60 detik\ndaily_summary dan batch_progress"];
+  ui [label="GET /api/dashboard\nGrafik per menit, rekap harian, audit dan status batch",fillcolor="#154f47",fontcolor="white"];
+  {rank=same; csv; sim;}
+  {rank=same; norm; bad;}
+  {rank=same; minute; daily;}
+  csv -> raw; sim -> raw; raw -> norm; norm -> bad [label="  Gagal  "]; norm -> valid;
+  valid -> minute [label="Sensor saja"]; valid -> daily [label="CSV dan sensor"];
+  minute -> ui; daily -> ui;
+}

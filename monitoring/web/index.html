@@ -65,13 +65,14 @@
       </section>
       <section class="panel" aria-labelledby="history-title">
         <div class="panel-head">
-          <div><h2 id="history-title">Riwayat harian</h2><p>Ringkasan CSV dari workflow batch</p></div>
+          <div><h2 id="history-title">Riwayat harian</h2><p>Suhu dari CSV dan sensor (°C)</p></div>
           <span id="history-count" class="pill neutral">0 hari</span>
         </div>
+        <p class="summary-line" id="batch-progress" aria-live="polite">Menunggu rekap pertama</p>
         <div class="table-scroll history-table">
           <table>
-            <thead><tr><th scope="col">Tanggal</th><th scope="col">Min.</th><th scope="col">Rerata</th><th scope="col">Maks.</th></tr></thead>
-            <tbody id="daily"><tr><td colspan="4" class="empty">Menunggu batch</td></tr></tbody>
+            <thead><tr><th scope="col">Tanggal</th><th scope="col">Sampel</th><th scope="col">Min.</th><th scope="col">Rerata</th><th scope="col">Maks.</th></tr></thead>
+            <tbody id="daily"><tr><td colspan="5" class="empty">Menunggu batch</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -79,24 +80,25 @@
 
     <section class="panel section" id="workflow" aria-labelledby="workflow-title">
       <div class="panel-head">
-        <div><h2 id="workflow-title">Workflow batch</h2><p>Jadwal, percobaan ulang, dan hasil eksekusi</p></div>
+        <div><h2 id="workflow-title">Workflow batch</h2><p>Impor CSV sekali, lalu rekap pembacaan baru dari SQLite.</p></div>
         <span id="workflow-state" class="pill neutral">Menunggu</span>
       </div>
+      <p id="batch-detail" class="summary-line"></p>
       <div id="notifications" class="notifications" aria-live="polite"></div>
       <div class="table-scroll">
         <table>
-          <thead><tr><th scope="col">Run</th><th scope="col">Mulai (WIB)</th><th scope="col">Pemicu</th><th scope="col">Status</th><th scope="col">Percobaan</th><th scope="col">Baris</th><th scope="col">Durasi</th><th scope="col">Keterangan</th></tr></thead>
+          <thead><tr><th scope="col">Run</th><th scope="col">Mulai (WIB)</th><th scope="col">Pemicu</th><th scope="col">Status</th><th scope="col">Percobaan</th><th scope="col">Diperiksa</th><th scope="col">Durasi</th><th scope="col">Keterangan</th></tr></thead>
           <tbody id="runs"><tr><td colspan="8" class="empty">Menunggu eksekusi</td></tr></tbody>
         </table>
       </div>
     </section>
 
     <section class="panel section" id="kualitas" aria-labelledby="quality-title">
-      <div class="panel-head"><div><h2 id="quality-title">Kualitas data</h2><p>12 pesan terbaru sebelum dan sesudah validasi</p></div></div>
+      <div class="panel-head"><div><h2 id="quality-title">Kualitas data</h2><p>12 pesan terbaru dari raw_events dan hasil validasi di measurements</p></div></div>
       <div class="table-scroll">
         <table>
-          <thead><tr><th scope="col">Raw ID</th><th scope="col">Masuk (WIB)</th><th scope="col">Sumber</th><th scope="col">Nilai mentah</th><th scope="col">Hasil °C</th><th scope="col">Status</th><th scope="col">Alasan</th></tr></thead>
-          <tbody id="recent"><tr><td colspan="7" class="empty">Menunggu data</td></tr></tbody>
+          <thead><tr><th scope="col">Raw ID</th><th scope="col">Masuk (WIB)</th><th scope="col">Diukur (WIB)</th><th scope="col">Sumber</th><th scope="col">Nilai mentah</th><th scope="col">Hasil °C</th><th scope="col">Status</th><th scope="col">Alasan</th><th scope="col">Rekap harian</th></tr></thead>
+          <tbody id="recent"><tr><td colspan="9" class="empty">Menunggu data</td></tr></tbody>
         </table>
       </div>
     </section>

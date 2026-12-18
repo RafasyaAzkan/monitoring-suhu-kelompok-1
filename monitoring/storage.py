@@ -38,3 +38,8 @@ def transaction(path: Path):
         except BaseException:
             connection.rollback()
             raise
+
+
+def history_loaded(connection: sqlite3.Connection) -> bool:
+    """Baris lama pada batch_files juga menandakan impor awal sudah berhasil."""
+    return connection.execute('SELECT 1 FROM batch_files LIMIT 1').fetchone() is not None

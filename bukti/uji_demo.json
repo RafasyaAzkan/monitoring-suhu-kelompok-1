@@ -1,193 +1,261 @@
 {
-  "dashboard": {
-    "now_wib": "2026-12-07T16:34:18.102+07:00",
-    "latest": {
-      "observed_at": "2026-12-07T16:34:16.809+07:00",
-      "temperature_c": 26.17
-    },
-    "minutes": [
-      {
-        "minute_wib": "2026-12-07T16:29:00+07:00",
-        "samples": 2,
-        "avg_c": 25.4,
-        "min_c": 25.2,
-        "max_c": 25.6
-      },
-      {
-        "minute_wib": "2026-12-07T16:30:00+07:00",
-        "samples": 2,
-        "avg_c": 26.4,
-        "min_c": 26.3,
-        "max_c": 26.5
-      },
-      {
-        "minute_wib": "2026-12-07T16:31:00+07:00",
-        "samples": 2,
-        "avg_c": 27.55,
-        "min_c": 27.3,
-        "max_c": 27.8
-      },
-      {
-        "minute_wib": "2026-12-07T16:32:00+07:00",
-        "samples": 2,
-        "avg_c": 27.25,
-        "min_c": 27.1,
-        "max_c": 27.4
-      },
-      {
-        "minute_wib": "2026-12-07T16:33:00+07:00",
-        "samples": 2,
-        "avg_c": 26.6,
-        "min_c": 26.4,
-        "max_c": 26.8
-      },
-      {
-        "minute_wib": "2026-12-07T16:34:00+07:00",
-        "samples": 1,
-        "avg_c": 26.17,
-        "min_c": 26.17,
-        "max_c": 26.17
-      }
-    ],
+  "awal": {
     "counts": {
-      "raw": 687,
-      "accepted": 683,
+      "raw": 676,
+      "accepted": 672,
       "invalid": 3,
       "duplicate": 1
     },
-    "daily": [
+    "batch": {
+      "last_raw_id": 676,
+      "run_id": 1,
+      "finished_at": "2026-12-18T22:12:13.493+07:00",
+      "summarized": 672,
+      "pending": 0,
+      "csv_valid": 672,
+      "stream_valid": 0
+    },
+    "run": {
+      "run_id": 1,
+      "trigger": "startup",
+      "status": "success",
+      "started_at": "2026-12-18T22:12:13.471+07:00",
+      "finished_at": "2026-12-18T22:12:13.493+07:00",
+      "attempts": 1,
+      "rows_read": 676,
+      "accepted": 672,
+      "duplicate": 1,
+      "invalid": 3,
+      "duration_ms": 22.515,
+      "detail": "Impor CSV dan rekap awal. 672 valid, 7 tanggal diperbarui."
+    },
+    "latest_day": {
+      "date_wib": "2026-12-17",
+      "samples": 96,
+      "avg_c": 26.467604166666664,
+      "min_c": 24.27,
+      "max_c": 28.76
+    },
+    "alerts": []
+  },
+  "tanpa_token": 401,
+  "masuk": {
+    "counts": {
+      "raw": 684,
+      "accepted": 678,
+      "invalid": 4,
+      "duplicate": 2
+    },
+    "batch": {
+      "last_raw_id": 676,
+      "run_id": 1,
+      "finished_at": "2026-12-18T22:12:13.493+07:00",
+      "summarized": 672,
+      "pending": 6,
+      "csv_valid": 672,
+      "stream_valid": 6
+    },
+    "run": {
+      "run_id": 1,
+      "trigger": "startup",
+      "status": "success",
+      "started_at": "2026-12-18T22:12:13.471+07:00",
+      "finished_at": "2026-12-18T22:12:13.493+07:00",
+      "attempts": 1,
+      "rows_read": 676,
+      "accepted": 672,
+      "duplicate": 1,
+      "invalid": 3,
+      "duration_ms": 22.515,
+      "detail": "Impor CSV dan rekap awal. 672 valid, 7 tanggal diperbarui."
+    },
+    "latest_day": {
+      "date_wib": "2026-12-17",
+      "samples": 96,
+      "avg_c": 26.467604166666664,
+      "min_c": 24.27,
+      "max_c": 28.76
+    },
+    "alerts": []
+  },
+  "rekap": {
+    "counts": {
+      "raw": 684,
+      "accepted": 678,
+      "invalid": 4,
+      "duplicate": 2
+    },
+    "batch": {
+      "last_raw_id": 684,
+      "run_id": 2,
+      "finished_at": "2026-12-18T22:12:13.518+07:00",
+      "summarized": 678,
+      "pending": 0,
+      "csv_valid": 672,
+      "stream_valid": 6
+    },
+    "run": {
+      "run_id": 2,
+      "trigger": "manual",
+      "status": "success",
+      "started_at": "2026-12-18T22:12:13.517+07:00",
+      "finished_at": "2026-12-18T22:12:13.518+07:00",
+      "attempts": 1,
+      "rows_read": 8,
+      "accepted": 6,
+      "duplicate": 1,
+      "invalid": 1,
+      "duration_ms": 1.363,
+      "detail": "Batch SQLite. 6 valid, 1 tanggal diperbarui."
+    },
+    "latest_day": {
+      "date_wib": "2026-12-18",
+      "samples": 6,
+      "avg_c": 27.5,
+      "min_c": 25.0,
+      "max_c": 30.0
+    },
+    "alerts": []
+  },
+  "gagal": {
+    "counts": {
+      "raw": 685,
+      "accepted": 679,
+      "invalid": 4,
+      "duplicate": 2
+    },
+    "batch": {
+      "last_raw_id": 684,
+      "run_id": 2,
+      "finished_at": "2026-12-18T22:12:13.518+07:00",
+      "summarized": 678,
+      "pending": 1,
+      "csv_valid": 672,
+      "stream_valid": 7
+    },
+    "run": {
+      "run_id": 3,
+      "trigger": "manual",
+      "status": "failed",
+      "started_at": "2026-12-18T22:12:13.524+07:00",
+      "finished_at": "2026-12-18T22:12:17.530+07:00",
+      "attempts": 3,
+      "rows_read": 0,
+      "accepted": 0,
+      "duplicate": 0,
+      "invalid": 0,
+      "duration_ms": 4007.068,
+      "detail": "Penyimpanan tidak dapat menyelesaikan transaksi. simulasi gagal menyimpan progres"
+    },
+    "latest_day": {
+      "date_wib": "2026-12-18",
+      "samples": 6,
+      "avg_c": 27.5,
+      "min_c": 25.0,
+      "max_c": 30.0
+    },
+    "alerts": [
       {
-        "date_wib": "2026-12-06",
-        "samples": 96,
-        "avg_c": 26.467604166666664,
-        "min_c": 24.27,
-        "max_c": 28.76
-      },
-      {
-        "date_wib": "2026-12-05",
-        "samples": 96,
-        "avg_c": 26.0690625,
-        "min_c": 23.68,
-        "max_c": 28.43
-      },
-      {
-        "date_wib": "2026-12-04",
-        "samples": 96,
-        "avg_c": 27.62364583333333,
-        "min_c": 25.2,
-        "max_c": 29.95
-      },
-      {
-        "date_wib": "2026-12-03",
-        "samples": 96,
-        "avg_c": 27.262708333333332,
-        "min_c": 24.85,
-        "max_c": 29.61
-      },
-      {
-        "date_wib": "2026-12-02",
-        "samples": 96,
-        "avg_c": 26.879166666666666,
-        "min_c": 24.59,
-        "max_c": 29.21
-      },
-      {
-        "date_wib": "2026-12-01",
-        "samples": 96,
-        "avg_c": 26.495,
-        "min_c": 24.19,
-        "max_c": 28.82
-      },
-      {
-        "date_wib": "2026-11-30",
-        "samples": 96,
-        "avg_c": 26.126229166666665,
-        "min_c": 23.81,
-        "max_c": 28.42
+        "notification_id": 1,
+        "run_id": 3,
+        "created_at": "2026-12-18T22:12:17.530+07:00",
+        "message": "Batch #3 gagal. Penyimpanan tidak dapat menyelesaikan transaksi. simulasi gagal menyimpan progres",
+        "resolved_at": null
       }
     ]
   },
-  "quality_cli": "Fahrenheit dan koma desimal: HTTP 201 {'raw_id': 688, 'outcome': 'accepted', 'reason': None, 'date_wib': '2026-12-07', 'processing_ms': 0.252}\nPesan yang sama dikirim ulang: HTTP 201 {'raw_id': 689, 'outcome': 'duplicate', 'reason': 'duplicate_id', 'date_wib': None, 'processing_ms': 0.169}\nSuhu kosong: HTTP 201 {'raw_id': 690, 'outcome': 'invalid', 'reason': 'missing_temperature', 'date_wib': None, 'processing_ms': 0.372}\nSuhu di luar rentang: HTTP 201 {'raw_id': 691, 'outcome': 'invalid', 'reason': 'out_of_range', 'date_wib': None, 'processing_ms': 0.104}\n",
-  "quality_rows": [
-    {
-      "raw_id": 691,
-      "source": "stream",
-      "received_at": "2026-12-07T16:34:18.512+07:00",
-      "outcome": "invalid",
-      "reason": "out_of_range",
-      "temperature_c": null,
-      "event_id": "live-74a6a9c26ae94aa4bc557f0fb3e6f266",
-      "input": "99 C"
+  "pulih": {
+    "counts": {
+      "raw": 685,
+      "accepted": 679,
+      "invalid": 4,
+      "duplicate": 2
     },
-    {
-      "raw_id": 690,
-      "source": "stream",
-      "received_at": "2026-12-07T16:34:18.507+07:00",
-      "outcome": "invalid",
-      "reason": "missing_temperature",
-      "temperature_c": null,
-      "event_id": "live-029446a5a7a14dcc9b26091c3201b746",
-      "input": "C"
+    "batch": {
+      "last_raw_id": 685,
+      "run_id": 4,
+      "finished_at": "2026-12-18T22:12:17.550+07:00",
+      "summarized": 679,
+      "pending": 0,
+      "csv_valid": 672,
+      "stream_valid": 7
     },
-    {
-      "raw_id": 689,
-      "source": "stream",
-      "received_at": "2026-12-07T16:34:18.502+07:00",
-      "outcome": "duplicate",
-      "reason": "duplicate_id",
-      "temperature_c": null,
-      "event_id": "live-5296c80be13b46cda90af40a007277a1",
-      "input": "77,0 F"
+    "run": {
+      "run_id": 4,
+      "trigger": "manual",
+      "status": "success",
+      "started_at": "2026-12-18T22:12:17.549+07:00",
+      "finished_at": "2026-12-18T22:12:17.550+07:00",
+      "attempts": 1,
+      "rows_read": 1,
+      "accepted": 1,
+      "duplicate": 0,
+      "invalid": 0,
+      "duration_ms": 1.707,
+      "detail": "Batch SQLite. 1 valid, 1 tanggal diperbarui."
     },
-    {
-      "raw_id": 688,
-      "source": "stream",
-      "received_at": "2026-12-07T16:34:18.496+07:00",
-      "outcome": "accepted",
-      "reason": null,
-      "temperature_c": 25.0,
-      "event_id": "live-5296c80be13b46cda90af40a007277a1",
-      "input": "77,0 F"
-    }
-  ],
-  "failed": {
-    "run_id": 2,
-    "trigger": "manual",
-    "status": "failed",
-    "started_at": "2026-12-07T16:34:20.101+07:00",
-    "finished_at": "2026-12-07T16:34:24.133+07:00",
-    "attempts": 3,
-    "rows_read": 0,
-    "accepted": 0,
-    "duplicate": 0,
-    "invalid": 0,
-    "duration_ms": 4031.926,
-    "detail": "File histori.csv tidak ditemukan."
+    "latest_day": {
+      "date_wib": "2026-12-18",
+      "samples": 7,
+      "avg_c": 27.0,
+      "min_c": 24.0,
+      "max_c": 30.0
+    },
+    "alerts": [
+      {
+        "notification_id": 1,
+        "run_id": 3,
+        "created_at": "2026-12-18T22:12:17.530+07:00",
+        "message": "Batch #3 gagal. Penyimpanan tidak dapat menyelesaikan transaksi. simulasi gagal menyimpan progres",
+        "resolved_at": "2026-12-18T22:12:17.550+07:00"
+      }
+    ]
   },
-  "recovered": {
-    "run_id": 3,
-    "trigger": "manual",
-    "status": "success",
-    "started_at": "2026-12-07T16:34:26.148+07:00",
-    "finished_at": "2026-12-07T16:34:26.158+07:00",
-    "attempts": 1,
-    "rows_read": 0,
-    "accepted": 0,
-    "duplicate": 0,
-    "invalid": 0,
-    "duration_ms": 15.379,
-    "detail": "Isi CSV sama dengan file yang sudah diproses."
-  },
-  "notification": {
-    "notification_id": 1,
-    "run_id": 2,
-    "created_at": "2026-12-07T16:34:24.133+07:00",
-    "message": "Batch #2 gagal. File histori.csv tidak ditemukan.",
-    "resolved_at": "2026-12-07T16:34:26.158+07:00"
-  },
-  "browser": {
-    "engine": "Chromium 131",
-    "desktop_width": 1160,
-    "mobile_width": 390
+  "ulang": {
+    "counts": {
+      "raw": 685,
+      "accepted": 679,
+      "invalid": 4,
+      "duplicate": 2
+    },
+    "batch": {
+      "last_raw_id": 685,
+      "run_id": 5,
+      "finished_at": "2026-12-18T22:12:17.583+07:00",
+      "summarized": 679,
+      "pending": 0,
+      "csv_valid": 672,
+      "stream_valid": 7
+    },
+    "run": {
+      "run_id": 5,
+      "trigger": "manual",
+      "status": "success",
+      "started_at": "2026-12-18T22:12:17.582+07:00",
+      "finished_at": "2026-12-18T22:12:17.583+07:00",
+      "attempts": 1,
+      "rows_read": 0,
+      "accepted": 0,
+      "duplicate": 0,
+      "invalid": 0,
+      "duration_ms": 1.959,
+      "detail": "Batch SQLite. 0 valid, 0 tanggal diperbarui."
+    },
+    "latest_day": {
+      "date_wib": "2026-12-18",
+      "samples": 7,
+      "avg_c": 27.0,
+      "min_c": 24.0,
+      "max_c": 30.0
+    },
+    "alerts": [
+      {
+        "notification_id": 1,
+        "run_id": 3,
+        "created_at": "2026-12-18T22:12:17.530+07:00",
+        "message": "Batch #3 gagal. Penyimpanan tidak dapat menyelesaikan transaksi. simulasi gagal menyimpan progres",
+        "resolved_at": "2026-12-18T22:12:17.550+07:00"
+      }
+    ]
   }
 }

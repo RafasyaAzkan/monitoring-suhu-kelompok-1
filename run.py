@@ -1,4 +1,5 @@
 from argparse import ArgumentParser
+from contextlib import closing
 from dataclasses import dataclass
 from logging.handlers import RotatingFileHandler
 from math import isfinite
@@ -13,7 +14,7 @@ import tomllib
 
 from monitoring.service import PipelineServer
 from monitoring.simulator import generate_history, new_reading, request_json, send_reading, stream
-from monitoring.storage import initialize
+from monitoring.storage import connect, history_loaded, initialize
 from monitoring.workflow import BatchWorkflow
 
 
@@ -98,6 +99,12 @@ def log_to(directory: Path, filename: str) -> None:
 def serve(settings: Settings, token: str, *, demo: bool) -> None:
     database = settings.data_dir / 'suhu.sqlite3'
     initialize(database)
+    if demo:
+        with closing(connect(database, read_only=True)) as connection:
+            needs_history = not history_loaded(connection)
+        if needs_history:
+            generate_history(settings.history)
+            print(f'Sumber impor awal: {settings.history}', flush=True)
     workflow = BatchWorkflow(database, settings.history, settings.batch_interval,
                              settings.retry_attempts, settings.retry_delay)
     stop = Event()
@@ -139,10 +146,9 @@ def main() -> int:
     try:
         if command in ('demo', 'serve', 'generate'):
             settings.data_dir.mkdir(parents=True, exist_ok=True)
-        if command in ('demo', 'generate'):
+        if command == 'generate':
             created = generate_history(settings.history)
             print(f'Histori {"dibuat" if created else "ditemukan"} di {settings.history}', flush=True)
-        if command == 'generate':
             return 0
         token = api_token(settings.data_dir, create=command in ('demo', 'serve'))
         if command in ('demo', 'serve', 'simulate'):

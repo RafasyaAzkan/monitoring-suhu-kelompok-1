@@ -1,0 +1,200 @@
+{
+  "awal": {
+    "batch": {
+      "last_raw_id": 676,
+      "run_id": 1,
+      "finished_at": "2026-12-18T22:12:51.323+07:00",
+      "summarized": 672,
+      "pending": 1,
+      "csv_valid": 672,
+      "stream_valid": 1
+    },
+    "counts": {
+      "raw": 677,
+      "accepted": 673,
+      "invalid": 3,
+      "duplicate": 1
+    },
+    "now_wib": "2026-12-18T22:12:52.310+07:00",
+    "runs": [
+      {
+        "run_id": 1,
+        "trigger": "startup",
+        "status": "success",
+        "started_at": "2026-12-18T22:12:51.302+07:00",
+        "finished_at": "2026-12-18T22:12:51.323+07:00",
+        "attempts": 1,
+        "rows_read": 676,
+        "accepted": 672,
+        "duplicate": 1,
+        "invalid": 3,
+        "duration_ms": 21.446,
+        "detail": "Impor CSV dan rekap awal. 672 valid, 7 tanggal diperbarui."
+      }
+    ]
+  },
+  "terjadwal": {
+    "batch": {
+      "last_raw_id": 682,
+      "run_id": 2,
+      "finished_at": "2026-12-18T22:13:51.327+07:00",
+      "summarized": 678,
+      "pending": 1,
+      "csv_valid": 672,
+      "stream_valid": 7
+    },
+    "counts": {
+      "raw": 683,
+      "accepted": 679,
+      "invalid": 3,
+      "duplicate": 1
+    },
+    "now_wib": "2026-12-18T22:13:53.313+07:00",
+    "runs": [
+      {
+        "run_id": 2,
+        "trigger": "scheduled",
+        "status": "success",
+        "started_at": "2026-12-18T22:13:51.326+07:00",
+        "finished_at": "2026-12-18T22:13:51.327+07:00",
+        "attempts": 1,
+        "rows_read": 6,
+        "accepted": 6,
+        "duplicate": 0,
+        "invalid": 0,
+        "duration_ms": 1.8,
+        "detail": "Batch SQLite. 6 valid, 1 tanggal diperbarui."
+      },
+      {
+        "run_id": 1,
+        "trigger": "startup",
+        "status": "success",
+        "started_at": "2026-12-18T22:12:51.302+07:00",
+        "finished_at": "2026-12-18T22:12:51.323+07:00",
+        "attempts": 1,
+        "rows_read": 676,
+        "accepted": 672,
+        "duplicate": 1,
+        "invalid": 3,
+        "duration_ms": 21.446,
+        "detail": "Impor CSV dan rekap awal. 672 valid, 7 tanggal diperbarui."
+      }
+    ]
+  },
+  "uji_kualitas": [
+    "Fahrenheit dan koma desimal: HTTP 201 {'raw_id': 684, 'outcome': 'accepted', 'reason': None, 'date_wib': '2026-12-18', 'processing_ms': 0.449}",
+    "Pesan yang sama dikirim ulang: HTTP 201 {'raw_id': 685, 'outcome': 'duplicate', 'reason': 'duplicate_id', 'date_wib': None, 'processing_ms': 0.154}",
+    "Suhu kosong: HTTP 201 {'raw_id': 686, 'outcome': 'invalid', 'reason': 'missing_temperature', 'date_wib': None, 'processing_ms': 0.12}",
+    "Suhu di luar rentang: HTTP 201 {'raw_id': 687, 'outcome': 'invalid', 'reason': 'out_of_range', 'date_wib': None, 'processing_ms': 0.119}"
+  ],
+  "sebelum_restart": {
+    "batch": {
+      "last_raw_id": 682,
+      "run_id": 2,
+      "finished_at": "2026-12-18T22:13:51.327+07:00",
+      "summarized": 678,
+      "pending": 2,
+      "csv_valid": 672,
+      "stream_valid": 8
+    },
+    "counts": {
+      "raw": 687,
+      "accepted": 680,
+      "invalid": 5,
+      "duplicate": 2
+    },
+    "now_wib": "2026-12-18T22:13:53.448+07:00",
+    "runs": [
+      {
+        "run_id": 2,
+        "trigger": "scheduled",
+        "status": "success",
+        "started_at": "2026-12-18T22:13:51.326+07:00",
+        "finished_at": "2026-12-18T22:13:51.327+07:00",
+        "attempts": 1,
+        "rows_read": 6,
+        "accepted": 6,
+        "duplicate": 0,
+        "invalid": 0,
+        "duration_ms": 1.8,
+        "detail": "Batch SQLite. 6 valid, 1 tanggal diperbarui."
+      },
+      {
+        "run_id": 1,
+        "trigger": "startup",
+        "status": "success",
+        "started_at": "2026-12-18T22:12:51.302+07:00",
+        "finished_at": "2026-12-18T22:12:51.323+07:00",
+        "attempts": 1,
+        "rows_read": 676,
+        "accepted": 672,
+        "duplicate": 1,
+        "invalid": 3,
+        "duration_ms": 21.446,
+        "detail": "Impor CSV dan rekap awal. 672 valid, 7 tanggal diperbarui."
+      }
+    ]
+  },
+  "restart": {
+    "batch": {
+      "last_raw_id": 687,
+      "run_id": 3,
+      "finished_at": "2026-12-18T22:13:53.571+07:00",
+      "summarized": 680,
+      "pending": 1,
+      "csv_valid": 672,
+      "stream_valid": 9
+    },
+    "counts": {
+      "raw": 688,
+      "accepted": 681,
+      "invalid": 5,
+      "duplicate": 2
+    },
+    "now_wib": "2026-12-18T22:13:54.222+07:00",
+    "runs": [
+      {
+        "run_id": 3,
+        "trigger": "startup",
+        "status": "success",
+        "started_at": "2026-12-18T22:13:53.570+07:00",
+        "finished_at": "2026-12-18T22:13:53.571+07:00",
+        "attempts": 1,
+        "rows_read": 5,
+        "accepted": 2,
+        "duplicate": 1,
+        "invalid": 2,
+        "duration_ms": 2.971,
+        "detail": "Batch SQLite. 2 valid, 1 tanggal diperbarui."
+      },
+      {
+        "run_id": 2,
+        "trigger": "scheduled",
+        "status": "success",
+        "started_at": "2026-12-18T22:13:51.326+07:00",
+        "finished_at": "2026-12-18T22:13:51.327+07:00",
+        "attempts": 1,
+        "rows_read": 6,
+        "accepted": 6,
+        "duplicate": 0,
+        "invalid": 0,
+        "duration_ms": 1.8,
+        "detail": "Batch SQLite. 6 valid, 1 tanggal diperbarui."
+      },
+      {
+        "run_id": 1,
+        "trigger": "startup",
+        "status": "success",
+        "started_at": "2026-12-18T22:12:51.302+07:00",
+        "finished_at": "2026-12-18T22:12:51.323+07:00",
+        "attempts": 1,
+        "rows_read": 676,
+        "accepted": 672,
+        "duplicate": 1,
+        "invalid": 3,
+        "duration_ms": 21.446,
+        "detail": "Impor CSV dan rekap awal. 672 valid, 7 tanggal diperbarui."
+      }
+    ]
+  }
+}

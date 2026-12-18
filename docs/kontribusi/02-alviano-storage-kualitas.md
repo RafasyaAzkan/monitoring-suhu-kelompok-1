@@ -7,13 +7,13 @@
 
 | Berkas | Isi |
 |---|---|
-| `monitoring/schema.sql` | 7 tabel + 3 indeks |
+| `monitoring/schema.sql` | 8 tabel dan 4 indeks eksplisit |
 | `monitoring/storage.py` | `WIB`, `timestamp()`, `connect()` (termasuk mode read-only), `initialize()`, `transaction()` |
 | `monitoring/pipeline.py` | `CSV_FIELDS`, `normalize()`, `store_event()`, `update_minute()`, `refresh_day()` |
 
 ## Yang dikerjakan
 
-- **Skema:** `raw_events` (semua input + outcome/reason), `measurements` (valid, `event_id` unik), `daily_summary`, `minute_summary`, `workflow_runs`, `batch_files` (hash SHA-256), `notifications`. Indeks untuk pembacaan terbaru per source/waktu, ringkasan per tanggal, dan audit raw per source.
+- **Skema:** `raw_events` (semua input + outcome/reason), `measurements` (valid, `event_id` unik), `daily_summary`, `minute_summary`, `workflow_runs`, `batch_files` (hash SHA-256), `notifications`, dan penanda rekap `batch_progress`. Indeks untuk pembacaan terbaru per source/waktu, ringkasan per tanggal, dan audit raw per source.
 - **Penyimpanan:** SQLite mode WAL agar dashboard bisa membaca saat ada penulisan; koneksi read-only untuk dashboard; semua penulisan dalam transaksi dan memakai parameter SQL.
 - **`normalize()`**, aturan kualitas dan kode alasannya:
 
@@ -46,6 +46,6 @@ Subbab 2.3, 3.2, 3.3, 5.4.
 ## Siap ditanya
 
 - **Kenapa SQLite, bukan PostgreSQL/MongoDB/data lake?** Satu host, satu ruang, beban tulis rendah; transaksi dan WAL sudah cukup. Banyak penulis → PostgreSQL.
-- **Bedanya hash file dan event_id?** Hash: file yang sama tidak dimuat ulang. event_id: satu pembacaan tidak dihitung dua kali.
+- **Bedanya hash file dan event_id?** Hash mencatat isi CSV yang diimpor. Adanya catatan impor mencegah pembacaan ulang. Dengan event_id unik, satu pembacaan tidak dihitung dua kali.
 - **Kenapa data yang ditolak tetap disimpan?** Jejak audit: setiap angka di dashboard bisa ditelusuri ke input asli dan alasan penolakannya.
-- **Kenapa stream inkremental tapi batch dihitung ulang?** Stream datang satu per satu sehingga cukup menambah jumlah/total; batch memproses satu file sekaligus sehingga lebih aman menghitung ulang tanggal yang terdampak.
+- **Kenapa stream inkremental tapi batch dihitung ulang?** Stream datang satu per satu sehingga cukup menambah jumlah/total; batch mengolah sekumpulan baris baru dari SQLite dan menghitung ulang tanggal yang terdampak agar pesan terlambat ikut terhitung.

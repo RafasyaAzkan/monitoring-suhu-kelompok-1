@@ -12,10 +12,10 @@ import shutil
 import sqlite3
 import unittest
 
-from monitoring.pipeline import QualityError, normalize
-from monitoring.service import PipelineServer
+from monitoring.pipeline import QualityError, normalize, store_event
+from monitoring.service import PipelineServer, dashboard
 from monitoring.simulator import HTTP, generate_history, new_reading, request_json, send_reading
-from monitoring.storage import connect, initialize
+from monitoring.storage import connect, initialize, transaction
 from monitoring.workflow import BatchWorkflow
 
 
@@ -40,7 +40,7 @@ def wait_for(server, predicate):
 
 
 @contextmanager
-def running_pipeline(batch_interval=60, *, generated=False):
+def running_pipeline(batch_interval=60, *, generated=False, retry_delay=0.12):
     with TemporaryDirectory() as directory:
         history = Path(directory) / 'histori.csv'
         database = Path(directory) / 'test.sqlite3'
@@ -50,7 +50,7 @@ def running_pipeline(batch_interval=60, *, generated=False):
             shutil.copyfile(EXAMPLE, history)
         initialize(database)
         token = secrets.token_urlsafe(32)
-        flow = BatchWorkflow(database, history, batch_interval, 3, 0.12)
+        flow = BatchWorkflow(database, history, batch_interval, 3, retry_delay)
         with PipelineServer(0, database, token, flow, 10) as server:
             thread = Thread(target=server.serve_forever, kwargs={'poll_interval': 0.04})
             flow.start()
@@ -147,32 +147,135 @@ class PipelineTests(unittest.TestCase):
 
     def test_retry_exhausted_notifies_then_recovers(self):
         with running_pipeline() as (server, history, token, first):
-            backup = history.with_suffix('.bak')
-            history.rename(backup)
-            try:
-                trigger_batch(self, server, token)
-                retrying = wait_for(server, lambda data: data['runs'][0]['status'] == 'retrying')
-                self.assertIn(retrying['runs'][0]['attempts'], (1, 2))
-                failed = wait_for(server, lambda data: data['runs'][0]['status'] == 'failed')
-                self.assertEqual(failed['runs'][0]['attempts'], 3)
-                self.assertIsNone(failed['alerts'][0]['resolved_at'])
-                self.assertEqual(failed['daily'], first['daily'])
-            finally:
-                backup.rename(history)
+            history.unlink()  # sesudah inisialisasi CSV tidak lagi dibutuhkan
+            send_reading(server.url, token, new_reading(26))
+            with transaction(server.database) as c:
+                c.execute("""CREATE TRIGGER stop_test BEFORE UPDATE ON batch_progress
+                             BEGIN SELECT RAISE(ABORT, 'uji pembatalan transaksi'); END""")
             trigger_batch(self, server, token)
-            recovered = wait_for(server, lambda data: data['runs'][0]['status'] == 'success')
+            retrying = wait_for(server, lambda d: d['runs'][0]['status'] == 'retrying')
+            self.assertIn(retrying['runs'][0]['attempts'], (1, 2))
+            failed = wait_for(server, lambda d: d['runs'][0]['status'] == 'failed')
+            self.assertEqual(failed['runs'][0]['attempts'], 3)
+            self.assertIsNone(failed['alerts'][0]['resolved_at'])
+            self.assertEqual(failed['daily'], first['daily'])
+            self.assertEqual(failed['batch']['last_raw_id'], first['batch']['last_raw_id'])
+            self.assertEqual(failed['batch']['pending'], 1)
+            with transaction(server.database) as c:
+                c.execute("DROP TRIGGER stop_test")
+            trigger_batch(self, server, token)
+            recovered = wait_for(server, lambda d: d['runs'][0]['status'] == 'success')
             self.assertIsNotNone(recovered['alerts'][0]['resolved_at'])
-            self.assertEqual(recovered['counts'], first['counts'])
+            self.assertEqual(recovered['batch']['summarized'], 6)
+            self.assertEqual(recovered['batch']['pending'], 0)
 
     def test_incomplete_csv_rolls_back_all_rows(self):
-        with running_pipeline() as (server, history, token, first):
-            history.write_text(EXAMPLE.read_text(encoding='utf-8') +
-                               'hist-new,R01,2026-12-03T06:00:00+07:00,25,C\n"incomplete', encoding='utf-8')
-            trigger_batch(self, server, token)
-            data = wait_for(server, lambda data: data['runs'][0]['status'] == 'failed')
+        with TemporaryDirectory() as directory:
+            db = Path(directory) / 'test.sqlite3'
+            history = Path(directory) / 'histori.csv'
+            initialize(db)
+            flow = BatchWorkflow(db, history, 60, 1, 0.01)
+            history.write_text(EXAMPLE.read_text(encoding='utf-8') + '"incomplete', encoding='utf-8')
+            flow._run('startup')
+            data = dashboard(db, 10)
             self.assertIn('Format CSV rusak', data['runs'][0]['detail'])
-            self.assertEqual(data['counts'], first['counts'])
-            self.assertEqual(data['daily'], first['daily'])
+            self.assertEqual(data['counts']['raw'], 0)
+            self.assertEqual(data['batch']['last_raw_id'], 0)
+            self.assertFalse(data['daily'])
+            shutil.copyfile(EXAMPLE, history)
+            flow._run('manual')
+            self.assertEqual(dashboard(db, 10)['batch']['summarized'], 5)
+
+    def test_missing_initial_file_then_recovery(self):
+        with TemporaryDirectory() as directory:
+            db = Path(directory) / 'test.sqlite3'
+            history = Path(directory) / 'histori.csv'
+            initialize(db)
+            flow = BatchWorkflow(db, history, 60, 3, 0.01)
+            flow._run('startup')
+            data = dashboard(db, 10)
+            self.assertEqual(data['runs'][0]['attempts'], 3)
+            self.assertIn('tidak ditemukan', data['alerts'][0]['message'])
+            generate_history(history)
+            flow._run('manual')
+            data = dashboard(db, 10)
+            self.assertIsNotNone(data['alerts'][0]['resolved_at'])
+            self.assertEqual(data['batch']['summarized'], 672)
+
+    def test_scheduled_batch_without_csv(self):
+        with running_pipeline(batch_interval=0.25, generated=True) as (server, history, token, first):
+            self.assertEqual(first['batch']['summarized'], 672)
+            history.unlink()
+            for value in range(25, 31):
+                event = new_reading(value)
+                send_reading(server.url, token, event)
+            send_reading(server.url, token, event)
+            send_reading(server.url, token, new_reading(99))
+            data = wait_for(server, lambda d: d['batch']['last_raw_id'] == 684)
+            self.assertEqual(data['batch']['summarized'], 678)
+            self.assertEqual(data['batch']['stream_valid'], 6)
+            self.assertEqual(data['batch']['csv_valid'], 672)
+            self.assertEqual(data['batch']['pending'], 0)
+            self.assertEqual(data['daily'][0]['samples'], 6)
+            self.assertEqual(data['daily'][0]['avg_c'], 27.5)
+            self.assertEqual(data['counts'], dict(raw=684, accepted=678, invalid=4, duplicate=2))
+            self.assertTrue(any(run['trigger'] == 'scheduled' and run['accepted'] > 0
+                                for run in data['runs']))
+
+    def test_late_data_merges_sources_and_replays_are_safe(self):
+        with running_pipeline() as (server, history, token, first):
+            history.write_text('diubah setelah impor', encoding='utf-8')
+            event = {**new_reading(30), 'observed_at': '2026-11-30T18:15:00Z'}
+            send_reading(server.url, token, event)
+            self.assertEqual(read_dashboard(server)['batch']['pending'], 1)
+            trigger_batch(self, server, token)
+            after = wait_for(server, lambda d: d['batch']['run_id'] == 2)
+            self.assertEqual(after['daily'][0], first['daily'][0])
+            self.assertEqual(after['daily'][1], dict(date_wib='2026-12-01', samples=4,
+                                                     min_c=24, max_c=30, avg_c=27))
+            send_reading(server.url, token, event)
+            send_reading(server.url, token, new_reading(99))
+            trigger_batch(self, server, token)
+            rejected = wait_for(server, lambda d: d['batch']['run_id'] == 3)
+            self.assertEqual(rejected['daily'], after['daily'])
+            self.assertEqual(rejected['runs'][0]['duplicate'], 1)
+            self.assertEqual(rejected['runs'][0]['invalid'], 1)
+            trigger_batch(self, server, token)
+            again = wait_for(server, lambda d: d['batch']['run_id'] == 4)
+            self.assertEqual(again['daily'], after['daily'])
+            self.assertEqual(again['runs'][0]['rows_read'], 0)
+
+    def test_upgrade_and_restart_without_source(self):
+        with TemporaryDirectory() as directory:
+            db = Path(directory) / 'test.sqlite3'
+            history = Path(directory) / 'histori.csv'
+            shutil.copyfile(EXAMPLE, history)
+            initialize(db)
+            flow = BatchWorkflow(db, history, 60, 1, 0.01)
+            flow._run('startup')
+            history.unlink()
+            with transaction(db) as c:
+                # Kembalikan bentuk skema lama, yang belum memiliki batch_progress.
+                c.execute('DROP TABLE batch_progress')
+                store_event(c, 'stream', json.dumps(new_reading(27)))
+            for expected in (10, 0):
+                initialize(db)
+                BatchWorkflow(db, history, 60, 1, 0.01)._run('startup')
+                d = dashboard(db, 10)
+                self.assertEqual(d['batch']['summarized'], 6)
+                self.assertEqual(d['counts']['raw'], 10)
+                self.assertEqual(d['runs'][0]['rows_read'], expected)
+                self.assertEqual(d['runs'][0]['status'], 'success')
+
+    def test_inconsistent_audit_does_not_advance_progress(self):
+        with running_pipeline() as (server, _, token, first):
+            send_reading(server.url, token, new_reading())
+            with transaction(server.database) as c:
+                c.execute("DELETE FROM measurements WHERE source = 'stream'")
+            trigger_batch(self, server, token)
+            failed = wait_for(server, lambda d: d['runs'][0]['status'] == 'failed')
+            self.assertIn('tidak konsisten', failed['runs'][0]['detail'])
+            self.assertEqual(failed['batch']['last_raw_id'], first['batch']['last_raw_id'])
 
     def test_token_protection_and_readonly_connection(self):
         with running_pipeline() as (server, _, _, first):

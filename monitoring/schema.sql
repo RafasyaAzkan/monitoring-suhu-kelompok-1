@@ -70,3 +70,13 @@ CREATE TABLE IF NOT EXISTS notifications (
     message TEXT NOT NULL,
     resolved_at TEXT
 );
+
+-- Satu penanda untuk rekap harian. Database lama dimulai dari nol agar
+-- pembacaan stream yang sudah tersimpan ikut direkap pada eksekusi pertama.
+CREATE TABLE IF NOT EXISTS batch_progress (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    last_raw_id INTEGER NOT NULL CHECK (last_raw_id >= 0),
+    run_id INTEGER REFERENCES workflow_runs(run_id)
+);
+INSERT OR IGNORE INTO batch_progress (id, last_raw_id) VALUES (1, 0);
+CREATE INDEX IF NOT EXISTS ix_measurements_day ON measurements(date_wib);
