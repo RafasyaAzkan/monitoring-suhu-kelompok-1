@@ -14,10 +14,6 @@ Pada versi awal, setiap jadwal memeriksa ulang isi CSV. Jika berkasnya identik, 
 | Penyimpanan | Rekap, posisi terakhir, status berhasil dan pemulihan notifikasi disimpan dalam satu transaksi SQLite. | [schema.sql](../monitoring/schema.sql) dan `_load` |
 | Penyajian | API membaca rekap dan membedakan jumlah CSV, sensor, sampel yang sudah direkap serta yang masih menunggu. | `dashboard` dan [app.js](../monitoring/web/app.js) |
 
-### Penjelasan lisan Rafasya
-
-> Pada versi awal, penjadwal memeriksa berkas yang isinya tetap. Sekarang CSV hanya mengisi riwayat awal. Setiap sepuluh detik, simulator mengirim pengukuran baru dan server menyimpan hasil validasi di SQLite. Grafik per menit langsung diperbarui. Setiap enam puluh detik setelah pekerjaan sebelumnya selesai, batch memeriksa data baru, lalu memperbarui rekap tanggal yang terdampak. Kami menyimpan posisi terakhir bersama hasil rekap. Jika transaksi gagal, posisi tidak bergeser sehingga pengukuran yang tertunda bisa diproses kembali tanpa dihitung dua kali.
-
 ## Demonstrasi langsung untuk Alexa dan Rafasya
 
 Jalankan dari folder proyek pada PowerShell dengan Python 3.11 atau lebih baru.
