@@ -14,7 +14,7 @@ Pada versi awal, setiap jadwal memeriksa ulang isi CSV. Jika berkasnya identik, 
 | Penyimpanan | Rekap, posisi terakhir, status berhasil dan pemulihan notifikasi disimpan dalam satu transaksi SQLite. | [schema.sql](../monitoring/schema.sql) dan `_load` |
 | Penyajian | API membaca rekap dan membedakan jumlah CSV, sensor, sampel yang sudah direkap serta yang masih menunggu. | `dashboard` dan [app.js](../monitoring/web/app.js) |
 
-## Demonstrasi langsung untuk Alexa dan Rafasya
+## Demonstrasi langsung
 
 Jalankan dari folder proyek pada PowerShell dengan Python 3.11 atau lebih baru.
 
