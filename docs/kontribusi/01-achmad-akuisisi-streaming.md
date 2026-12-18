@@ -42,7 +42,3 @@ py -3 run.py simulate    # terminal 2, mengirim stream
 - `test_stream_window_including_late_event`: 26 °C dan 28 °C di menit yang sama → rata-rata 27 °C; pesan terlambat masuk menit observasinya.
 - `test_parallel_replays_only_commit_one_measurement`: 4 kiriman ID sama → 1 valid, 3 duplikat.
 - Benchmark `tests.measure`: 120/120 pesan valid.
-
-## Bagian laporan
-
-Subbab 2.1, 3.1, 3.4.
