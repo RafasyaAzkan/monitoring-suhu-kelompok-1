@@ -42,10 +42,3 @@
 ## Bagian laporan
 
 Subbab 2.3, 3.2, 3.3, 5.4.
-
-## Siap ditanya
-
-- **Kenapa SQLite, bukan PostgreSQL/MongoDB/data lake?** Satu host, satu ruang, beban tulis rendah; transaksi dan WAL sudah cukup. Banyak penulis → PostgreSQL.
-- **Bedanya hash file dan event_id?** Hash mencatat isi CSV yang diimpor. Adanya catatan impor mencegah pembacaan ulang. Dengan event_id unik, satu pembacaan tidak dihitung dua kali.
-- **Kenapa data yang ditolak tetap disimpan?** Jejak audit: setiap angka di dashboard bisa ditelusuri ke input asli dan alasan penolakannya.
-- **Kenapa stream inkremental tapi batch dihitung ulang?** Stream datang satu per satu sehingga cukup menambah jumlah/total; batch mengolah sekumpulan baris baru dari SQLite dan menghitung ulang tanggal yang terdampak agar pesan terlambat ikut terhitung.
