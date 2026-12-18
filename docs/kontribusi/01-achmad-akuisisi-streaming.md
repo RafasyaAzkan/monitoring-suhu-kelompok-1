@@ -46,9 +46,3 @@ py -3 run.py simulate    # terminal 2, mengirim stream
 ## Bagian laporan
 
 Subbab 2.1, 3.1, 3.4.
-
-## Siap ditanya
-
-- **Kenapa HTTP POST, bukan Kafka/MQTT?** Satu sensor, satu pesan per 10 detik; broker belum dibutuhkan. Kafka/MQTT jadi pengembangan saat sensor bertambah.
-- **Kenapa retry memakai event_id yang sama?** Supaya kalau pesan sebenarnya sudah tersimpan tapi responsnya hilang, kiriman ulang tercatat duplikat, bukan data ganda.
-- **Kenapa data sintetis?** Diizinkan ketentuan tugas; seed tetap membuat uji bisa diulang dan dihitung manual.
